@@ -1,3 +1,6 @@
+// Custom React hook to detect if the viewport width is mobile-sized (below 768px).
+// Returns true if mobile, false otherwise, and updates dynamically on resize.
+
 import * as React from "react";
 
 const MOBILE_BREAKPOINT = 768;

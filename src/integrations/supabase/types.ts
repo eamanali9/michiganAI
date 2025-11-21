@@ -1,3 +1,4 @@
+// TypeScript definitions for Supabase database schema, enabling type-safe queries and updates.
 export type Json =
   | string
   | number
