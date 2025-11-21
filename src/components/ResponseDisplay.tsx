@@ -9,29 +9,20 @@ interface ResponseDisplayProps {
 export const ResponseDisplay = ({ response, isLoading }: ResponseDisplayProps) => {
   if (!response && !isLoading) return null;
 
-  // Format the response: remove bold/italic markdown, convert bullets to HTML
+  // Format the response: clean markdown and convert to organized HTML
   const formatResponse = (text: string) => {
-    // Remove markdown formatting
-    let formatted = text
-      .replace(/\*\*(.+?)\*\*/g, '$1')  // Remove bold **text**
-      .replace(/`(.+?)`/g, '$1');       // Remove inline code blocks
-    
-    // Convert bullet points to HTML list
-    const lines = formatted.split('\n');
-    let inList = false;
+    const lines = text.split('\n');
     let result: JSX.Element[] = [];
     let currentList: string[] = [];
+    let inList = false;
     
     lines.forEach((line, index) => {
-      const bulletMatch = line.match(/^[\s]*[\*\-]\s+(.+)$/);
-      
-      if (bulletMatch) {
-        currentList.push(bulletMatch[1]);
-        inList = true;
-      } else {
+      // Handle headings (###, ##, #)
+      const headingMatch = line.match(/^#{1,3}\s+(.+)$/);
+      if (headingMatch) {
         if (inList && currentList.length > 0) {
           result.push(
-            <ul key={`list-${index}`} className="list-disc pl-5 my-2 space-y-1">
+            <ul key={`list-${index}`} className="list-disc pl-5 my-3 space-y-1">
               {currentList.map((item, i) => (
                 <li key={i}>{item}</li>
               ))}
@@ -40,16 +31,47 @@ export const ResponseDisplay = ({ response, isLoading }: ResponseDisplayProps) =
           currentList = [];
           inList = false;
         }
-        if (line.trim()) {
-          result.push(<p key={`p-${index}`} className="my-2">{line}</p>);
-        }
+        result.push(<h3 key={`h-${index}`} className="font-semibold text-lg mt-4 mb-2">{headingMatch[1]}</h3>);
+        return;
+      }
+      
+      // Handle bullet points
+      const bulletMatch = line.match(/^[\s]*[\*\-]\s+(.+)$/);
+      if (bulletMatch) {
+        // Remove bold markdown from bullet text
+        const cleanText = bulletMatch[1].replace(/\*\*(.+?)\*\*/g, '$1');
+        currentList.push(cleanText);
+        inList = true;
+        return;
+      }
+      
+      // Close list if we're in one and hit non-bullet line
+      if (inList && currentList.length > 0) {
+        result.push(
+          <ul key={`list-${index}`} className="list-disc pl-5 my-3 space-y-1">
+            {currentList.map((item, i) => (
+              <li key={i}>{item}</li>
+            ))}
+          </ul>
+        );
+        currentList = [];
+        inList = false;
+      }
+      
+      // Handle regular paragraphs
+      if (line.trim()) {
+        // Remove bold markdown and inline code
+        const cleanText = line
+          .replace(/\*\*(.+?)\*\*/g, '$1')
+          .replace(/`(.+?)`/g, '$1');
+        result.push(<p key={`p-${index}`} className="my-2">{cleanText}</p>);
       }
     });
     
     // Handle remaining list items
     if (currentList.length > 0) {
       result.push(
-        <ul key="list-final" className="list-disc pl-5 my-2 space-y-1">
+        <ul key="list-final" className="list-disc pl-5 my-3 space-y-1">
           {currentList.map((item, i) => (
             <li key={i}>{item}</li>
           ))}

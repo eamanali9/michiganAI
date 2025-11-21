@@ -1,3 +1,5 @@
+// Custom React toast notification system for showing, updating, and dismissing toasts.
+
 import * as React from "react";
 
 import type { ToastActionElement, ToastProps } from "@/components/ui/toast";
